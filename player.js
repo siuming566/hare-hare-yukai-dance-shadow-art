@@ -35,7 +35,7 @@ function paint(path,color,blur=0){
   if(blur) ctx.filter="none";
 }
 
-function drawDance(scene,index,f,focusCenter=false){
+function drawDance(scene,index,f,depthOfField=false){
   ctx.resetTransform();
   ctx.fillStyle=f?"white":"black";
   ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -86,19 +86,21 @@ function drawDance(scene,index,f,focusCenter=false){
     ctx.translate(0,f.legacy?396:720);
     const unit=f.legacy?0.025:0.1;
     ctx.scale(unit,-unit);
-    if(f.behind){
-      paint(f.behind[0],ink.haruhi);
-      paint(f.behind[1],ink.yuki);
-    }
-    // In the two close-ups the boy and Haruhi flank Mikuru or Yuki.
     // Canvas filters use backing pixels, independent of the path transform.
-    const blur=focusCenter && (scene===15 || scene===16) ? 1.6*scale : 0;
-    if(f.sides){
-      if(f.sides[2]) paint(f.sides[2],ink.kyon,blur);
-      paint(f.sides[0],ink.yuki);
-      paint(f.sides[1],ink.mikuru);
+    const blur=depthOfField ? 1.6*scale : 0;
+    const flankBlur=scene===15 || scene===16 ? blur : 0;
+    if(f.behind){
+      const rearBlur=scene===9 ? blur : 0;
+      if(f.behind[0]) paint(f.behind[0],ink.haruhi,rearBlur);
+      if(f.behind[1]) paint(f.behind[1],ink.yuki,rearBlur);
     }
-    paint(f.path,ink[f.character] ?? ink.haruhi,blur);
+    if(f.sides){
+      const sideBlur=scene===6 ? blur : 0;
+      if(f.sides[2]) paint(f.sides[2],ink.kyon,flankBlur);
+      paint(f.sides[0],ink.yuki,sideBlur);
+      paint(f.sides[1],ink.mikuru,sideBlur);
+    }
+    paint(f.path,ink[f.character] ?? ink.haruhi,flankBlur);
     if(f.feet) ctx.restore();
     if(scene===2 && index>=167 && index<180){
       // The feet stay planted. Redraw only the narrow channel between them
